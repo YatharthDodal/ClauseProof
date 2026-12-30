@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Payment or discount?",
+    "text": "Customer may deduct 2% if an invoice is paid within 10 days, otherwise payment is due within 45 days of receipt."
+  },
+  {
+    "title": "Two clocks, one deal",
+    "text": "Customer shall pay invoices within 30 calendar days from the invoice date."
+  },
+  {
+    "title": "An absent attachment",
+    "text": "Invoices are payable in accordance with the payment schedule in Order Form 4."
+  },
+  {
+    "title": "Invoice dispute window",
+    "text": "Invoices must be disputed within 7 days of receipt and undisputed amounts are due 45 days after receipt."
+  },
+  {
+    "title": "Two parties, different rights",
+    "text": "Customer may terminate for convenience on 60 days’ written notice, but Vendor may terminate for convenience on 5 days’ written notice."
+  },
+  {
+    "title": "Termination for breach",
+    "text": "Either party may terminate for material breach if the breach remains uncured for 10 days after written notice."
+  },
+  {
+    "title": "Disguised renewal cost",
+    "text": "The agreement renews automatically unless cancelled 45 days in advance, in which case Customer owes a non-renewal charge equal to one monthly fee."
+  },
+  {
+    "title": "No automatic renewal",
+    "text": "This subscription expires at the end of its term and will not automatically renew."
+  },
+  {
+    "title": "Cap basis changed",
+    "text": "Each party’s total liability is capped at twelve months of fees payable under the agreement."
+  },
+  {
+    "title": "Cap carve-out",
+    "text": "Each party’s liability shall not exceed six months of fees paid, except that Customer’s indemnity obligations are unlimited."
+  },
+  {
+    "title": "Ownership versus reuse",
+    "text": "Customer retains ownership of all processed data, but the provider may use identifiable records to train products for unrelated clients."
+  },
+  {
+    "title": "Mutual heading, one-way duty",
+    "text": "Under this mutual indemnity, Customer alone must indemnify Vendor and Vendor owes no equivalent duty."
+  },
+  {
+    "title": "Choice of court",
+    "text": "The courts where the supplier has its principal place of business shall have exclusive jurisdiction."
+  },
+  {
+    "title": "Plain-language billing",
+    "text": "Please settle each bill a fortnight after it reaches you."
+  },
+  {
+    "title": "Beneficial payment term",
+    "text": "Customer shall pay all invoices within 60 calendar days of receipt."
+  },
+  {
+    "title": "Cross-reference to exit terms",
+    "text": "Unless a party opts out by the deadline in Schedule B, the service rolls over for another year."
+  },
+  {
+    "title": "Backup retention",
+    "text": "The supplier shall retain one monthly backup of all customer records for 12 months."
+  },
+  {
+    "title": "Support response",
+    "text": "Vendor shall respond to support tickets within 15 days after receipt of a written complaint."
+  },
+  {
+    "title": "Platform uptime",
+    "text": "If availability falls below the agreed target, Customer may receive a credit of 10 percent of the fees paid that month."
+  },
+  {
+    "title": "Notice address",
+    "text": "All written notices are to be delivered to the registered office of the supplier."
+  },
+  {
+    "title": "An unusual opt-out",
+    "text": "A fresh annual subscription starts by default unless we hear from you four weeks ahead of expiry."
+  },
+  {
+    "title": "Alternative wording for a cap",
+    "text": "Under no circumstances will the provider’s aggregate financial responsibility exceed the preceding quarter’s subscription charges."
+  },
+  {
+    "title": "Rights without cause",
+    "text": "The purchaser can walk away for any reason by sending a letter two weeks ahead."
+  },
+  {
+    "title": "Supplier-controlled court",
+    "text": "Any lawsuit must be filed exclusively in the city where the provider maintains its head office."
+  }
+]

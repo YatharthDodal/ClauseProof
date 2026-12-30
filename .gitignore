@@ -1,0 +1,10 @@
+# Real agreements, planning material and screenshots of them never belong here
+private/
+planning/
+*.local.txt
+.env
+.env.*
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

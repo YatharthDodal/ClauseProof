@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="ClauseProof checks a supplier agreement against a seven-rule buyer playbook, in the browser.">
+  <title>ClauseProof · Supplier agreement review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164E63'/%3E%3Cpath d='M8 17l5 5L24 10' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./router.js"></script>
+  <script defer src="./tools.js"></script>
+  <script defer src="./agent.js"></script>
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <p class="brand">ClauseProof</p>
+      <p class="tag">Supplier agreement review. Text stays in this browser tab.</p>
+      <button type="button" class="btn quiet" id="open-playbook">View playbook</button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <noscript><p class="notice bad">ClauseProof needs JavaScript. The review runs entirely in your browser.</p></noscript>
+    <p id="startup-error" class="notice bad" role="alert" hidden></p>
+
+    <section id="intake" aria-labelledby="intake-title">
+      <h1 id="intake-title" tabindex="-1">Review a supplier agreement</h1>
+      <div class="intake-grid">
+        <div class="card">
+          <div class="field-head">
+            <label for="agreement">Agreement text</label>
+            <span class="chip plain" id="source-badge">Synthetic example</span>
+          </div>
+          <textarea id="agreement" spellcheck="false" aria-describedby="count input-error"></textarea>
+          <div class="buyer-note">
+            <label for="agreed-days">Agreed payment period <span class="hint">Optional</span></label>
+            <div class="days-field"><input id="agreed-days" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 45" aria-describedby="note-basis"><span id="note-basis">calendar days from invoice receipt</span></div>
+          </div>
+          <p id="input-error" class="notice bad" role="alert" hidden></p>
+          <div class="field-foot">
+            <p id="count"></p>
+            <div class="actions">
+              <button type="button" class="btn quiet" id="clear">Clear</button>
+              <button type="button" class="btn quiet" id="load-example">Load example</button>
+              <button type="button" class="btn primary" id="run">Review agreement</button>
+            </div>
+          </div>
+        </div>
+        <aside class="scope" aria-labelledby="scope-title">
+          <h2 id="scope-title">What is checked</h2>
+          <ul id="scope-list" class="scope-list"></ul>
+          <h2>Before you paste</h2>
+          <ul class="plain-list">
+            <li>English plain text, one agreement at a time.</li>
+            <li>Up to 20,000 characters and 250 sentences.</li>
+            <li>Nothing is uploaded or saved. Closing the tab removes the text.</li>
+            <li>This is a first pass for a reviewer. It does not approve contracts or give legal advice.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <div>
+          <h1 id="results-title" tabindex="-1">Review results</h1>
+          <p id="summary"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn quiet" id="edit">Edit agreement</button>
+          <button type="button" class="btn primary" id="open-handoff">Prepare handoff</button>
+        </div>
+      </div>
+      <section id="deal" class="notice" aria-label="Payment comparison" hidden></section>
+      <p id="mode-note" class="notice warn" hidden></p>
+      <div id="preview-note" class="notice good" hidden>
+        <p id="preview-text"></p>
+        <button type="button" class="btn quiet" id="undo">Undo preview</button>
+      </div>
+      <p id="run-error" class="notice bad" role="alert" hidden></p>
+
+      <div class="workspace" id="workspace">
+        <section class="pane list-pane" aria-labelledby="list-title">
+          <h2 id="list-title">Findings</h2>
+          <div class="filters" role="group" aria-label="Filter findings" id="filters"></div>
+          <div id="finding-list"></div>
+        </section>
+        <section class="pane doc-pane" aria-labelledby="doc-title" tabindex="0">
+          <h2 id="doc-title">Agreement</h2>
+          <div id="document" class="paper"></div>
+        </section>
+        <section class="pane decision-pane" aria-labelledby="decision-title">
+          <button type="button" class="btn quiet back" id="back">Back to findings</button>
+          <div id="decision"></div>
+        </section>
+      </div>
+
+      <details class="card wide" id="coverage-box"><summary>Coverage by rule</summary><div class="scroll-x" id="coverage"></div></details>
+      <details class="card wide" id="trace-box"><summary id="trace-summary">Agent trace</summary>
+        <p class="hint">Every row is a tool call from this run. The next-step column shows what the agent chose after reading the result.</p>
+        <div class="scroll-x" id="trace"></div>
+      </details>
+    </section>
+  </main>
+
+  <p id="live" class="sr" aria-live="polite"></p>
+
+  <dialog id="playbook" aria-labelledby="playbook-title">
+    <div class="dialog-head"><h2 id="playbook-title">Buyer playbook</h2><button type="button" class="btn quiet" data-close>Close</button></div>
+    <p class="hint" id="playbook-version"></p>
+    <div id="playbook-body"></div>
+  </dialog>
+
+  <dialog id="handoff" aria-labelledby="handoff-title">
+    <div class="dialog-head"><h2 id="handoff-title">Internal handoff memo</h2><button type="button" class="btn quiet" data-close>Close</button></div>
+    <p class="hint" id="handoff-scope"></p>
+    <label for="memo" class="sr">Memo text</label>
+    <textarea id="memo" readonly></textarea>
+    <div class="field-foot"><p id="copy-status" role="status"></p><button type="button" class="btn primary" id="copy">Copy memo</button></div>
+  </dialog>
+</body>
+</html>
