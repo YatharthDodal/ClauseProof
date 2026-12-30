@@ -4,15 +4,18 @@ ClauseProof is a first-pass review tool for a procurement analyst reading a supp
 
 It never approves a contract and never sends anything to a supplier or a colleague.
 
+**Live site: https://yatharthdodal.github.io/ClauseProof/** (local review only)
+
 **Status of this version**
 
 | Part | Status on 30 December 2026 |
 |---|---|
 | Local review, working copy, handoff outputs | Working locally, tested in Chrome |
 | Gemini reviewer | Built and tested with a scripted model and with the real SDK against a local stand-in. **Not yet run against live Gemini**, because no key was available |
-| Hosting of this version | Not deployed |
+| Page on GitHub Pages | Live and tested in Chrome. Pages cannot run a server, so the Gemini option is off there |
+| Node server with Gemini | Runs locally. Not deployed |
 
-The [earlier live demo](https://clauseproof-yatharth.gildedskunk2048.chatgpt.site) is a separate static build of the previous version, with the local engine only. Pushing to this repository does not update it.
+The [earlier live demo](https://clauseproof-yatharth.gildedskunk2048.chatgpt.site) is a separate static build of the previous version. Pushing to this repository updates the GitHub Pages site and not that one.
 
 ## Run it
 
@@ -107,7 +110,9 @@ Wording reaches the supplier request only after a person ticks that they have re
 
 ## Deploy
 
-`render.yaml` describes one Node service for the page and the API. Create a Blueprint from this repository on Render, then set `GEMINI_API_KEY` as a secret in its dashboard. Check the address with `/api/status` and one assisted run of a built-in example before calling it live. The configuration has not been deployed yet.
+**Page only.** GitHub Pages serves `docs/` from `main`, so a push to `main` updates the live site.
+
+**Page and Gemini.** `render.yaml` describes one Node service for the page and the API. Create a Blueprint from this repository on Render, then set `GEMINI_API_KEY` as a secret in its dashboard. Check the address with `/api/status` and one assisted run of a built-in example before calling it live. The configuration has not been deployed yet.
 
 ## Known gaps
 
