@@ -149,7 +149,7 @@
         findings.push(build(f.rule, f.subcheck, d, {
           section: f.section, start: silent ? null : f.start, end: silent ? null : f.end, quote: silent ? null : text.slice(f.start, f.end),
           actor: f.actor || null, trigger: f.trigger || null,
-          simpleReceipt: f.rule === "PAY" && complete && !f.negated && !f.converted && f.trigger === "receipt"
+          simplePeriod: f.rule === "PAY" && complete && !f.negated && !f.converted && ["receipt", "invoice date"].includes(f.trigger)
             && !g.conflictsWith.length && g.all.length === 1 && f.kind === "period"
             && f.number && Number.isSafeInteger(f.value) && f.value > 0,
           value: f.value, unit: f.value === null ? null : f.unit, patch, evidence, gates, origin, spanIds,
@@ -243,7 +243,8 @@
   }
 
   // A buyer note is supplementary evidence, never a policy override.
-  function compareDeal(run, raw) {
+  // basis is the event the buyer agreed to count from: "receipt" or "invoice date".
+  function compareDeal(run, raw, basis = "receipt") {
     if (raw == null || !String(raw).trim()) return null;
     const agreed = Number(raw);
     if (!/^[1-9]\d*$/.test(String(raw).trim()) || !Number.isSafeInteger(agreed))
@@ -252,21 +253,25 @@
     const term = terms[0];
     const finance = terms.some(f => f.action === "escalate");
     const scope = term && run.spans.find(s => s.id === term.spanIds[0]);
-    const common = { agreed, finance, owner:finance ? "Finance" : "Procurement", supplier:null };
-    if (terms.length !== 1 || !term.simpleReceipt || !scope || run.mode !== "model"
+    const common = { agreed, basis, finance, owner:finance ? "Finance" : "Procurement", supplier:null };
+    const from = basis === "receipt" ? "invoice receipt" : "the invoice date";
+    if (terms.length !== 1 || !term.simplePeriod || term.trigger !== basis || !scope || run.mode !== "model"
       || /\b(discount|deduct|disputed|rebate|installments?|instalments?|business days?|working days?|early payment|otherwise|upon acceptance|whichever|conditional|if|unless)\b/i.test(scope.text)
-      || !/\breceipt\b/i.test(term.quote || "")) {
+      || !(basis === "receipt" ? /\breceipt\b/i : /\binvoice\b/i).test(term.quote || "")) {
+      const other = terms.length === 1 && term.simplePeriod && term.trigger !== basis;
+      if (other) return { ...common, state:"unclear", title:"Which date starts the clock?",
+        detail:"Buyer note: " + agreed + " days from " + from + ". Supplier draft: " + term.value + " days from " + (term.trigger === "receipt" ? "invoice receipt" : "the invoice date") + ". These dates can differ, so the periods are not compared. Confirm which trigger governs." + (finance ? " Finance escalation still applies." : "") };
       return { ...common, state:"unclear", title:"Confirm the payment basis",
-        detail:"Buyer note: " + agreed + " calendar days from invoice receipt. A single comparable due date could not be verified. Check the trigger, conditions and any linked schedule." + (finance ? " Finance escalation still applies." : "") };
+        detail:"Buyer note: " + agreed + " calendar days from " + from + ". A single comparable due date could not be verified. Check the trigger, conditions and any linked schedule." + (finance ? " Finance escalation still applies." : "") };
     }
     const delta = term.value - agreed;
-    const detail = "Buyer note: " + agreed + " days from invoice receipt. Supplier draft: " + term.value + " days. "
+    const detail = "Buyer note: " + agreed + " days from " + from + ". Supplier draft: " + term.value + " days. "
       + (finance ? "The draft is below the policy minimum. Finance must review it even if the deal note matches."
         : delta ? "The draft meets the policy minimum. Confirm the difference with Procurement before accepting a change."
         : "The draft meets the payment minimum and matches the buyer note.");
     // Supplier wording has a separate allowlist. No internal policy text or pasted material.
     const supplier = !finance && delta < 0
-      ? "Our understanding was that invoices would be due " + agreed + " calendar days after receipt. Could you confirm and update the payment clause accordingly?"
+      ? "Our understanding was that invoices would be due " + agreed + " calendar days after " + (basis === "receipt" ? "receipt" : "the invoice date") + ". Could you confirm and update the payment clause accordingly?"
       : null;
     return { ...common, state:delta ? "different" : "match", delta, supplier, detail,
       title:delta ? "Payment due " + Math.abs(delta) + (Math.abs(delta) === 1 ? " day " : " days ") + (delta < 0 ? "earlier" : "later") + " than agreed" : "Payment timing matches the buyer note" };

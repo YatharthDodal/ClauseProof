@@ -1,0 +1,18 @@
+{
+  "name": "clauseproof",
+  "version": "2.0.0",
+  "private": true,
+  "description": "First-pass supplier agreement review against a buyer playbook, with an optional Gemini second reader",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server/index.js",
+    "test": "node tests/review.cjs && node tests/field.cjs && node tests/assist.cjs && node tests/server.cjs && node tests/sdk.cjs",
+    "smoke:gemini": "node --env-file-if-exists=.env.local tests/smoke-gemini.cjs"
+  },
+  "dependencies": {
+    "@google/genai": "3.12.0"
+  }
+}

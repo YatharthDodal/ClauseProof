@@ -82,6 +82,27 @@ Run `node tests/field.cjs` for the regression checks. The following failures wer
 
 The 35 additional checks passed after these changes. Original tests and the separate agreement acceptance checks still pass.
 
+## 7. The reviewer was refused its own second attempt (30 December 2026, Gemini upgrade)
+
+**Reproducer:** the scripted model calls `check_facts` in the same turn as `read_evidence`. It is told to wait for the passage. In the next turn it makes the same call again, now correctly.
+**Expected:** the second call runs and returns fact `f1`. **Observed:** the call was refused as a repeat, so the later submission failed with `f1 is not a factId from check_facts`.
+**First wrong result:** `check_facts` in turn 2 returned "This exact call was already made" although nothing had been checked yet.
+**Cause:** the repeat guard counted every earlier call, including those that had been refused. Two rules that were each reasonable, "wait for the evidence" and "do not repeat a call", blocked the correct behaviour together.
+**Fix:** a call is a repeat only if an earlier one worked. Three identical calls still stop the run.
+**Result:** `tests/assist.cjs` went from 21 passed, 1 failed to 22 passed, 0 failed. The code was written with an AI coding assistant, and this test, written from the brief's rule on parallel calls, is what caught the assistant's mistake.
+
+## 8. The page said the agreement was silent when the checks could not read it
+
+**Reproducer:** `Buyer must settle each undisputed invoice a fortnight after receipt.` in local mode.
+**Expected:** a statement that the local checks could not read a due date. **Observed:** "The agreement does not say."
+This was found by reading a screenshot. Every browser check had passed.
+**Cause:** one label covered both "no text" and "text that was not understood".
+**Fix:** the two cases now have separate wording, with a test.
+
+## 9. A private check tested the wrong build
+
+The assistant repointed the private acceptance suite at this repository and it reported 13 of 13. The script still loaded the older build, because the path was assembled by a helper function that the edit had missed. After loading the right file, the result was again 13 of 13. The first result was discarded.
+
 ## Still open
 
 See "Known gaps" in the README.

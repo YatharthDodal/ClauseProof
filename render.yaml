@@ -1,0 +1,22 @@
+# One web service for the page and the API. Set GEMINI_API_KEY in the dashboard, never here.
+services:
+  - type: web
+    name: clauseproof
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server/index.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: REVIEWS_PER_DAY
+        value: "50"
+      - key: GEMINI_MODEL
+        value: gemini-helium
+      - key: GEMINI_API_KEY
+        sync: false
